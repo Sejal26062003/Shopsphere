@@ -1,0 +1,63 @@
+# Render "Blueprint": creates the ShopSphere backend on Render's free plan.
+# Render dashboard > New > Blueprint > pick this GitHub repo.
+# Secrets marked "sync: false" are typed in by you in the Render dashboard
+# (they never live in this file or on GitHub).
+
+services:
+  - type: web
+    name: shopsphere-api
+    runtime: docker
+    plan: free
+    region: singapore            # closest Render region to India
+    rootDir: e_commerce
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true             # redeploys on every push to GitHub
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Free instances have 512 MB of memory: keep the JVM small
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:+ExitOnOutOfMemoryError"
+      # Free databases allow only a few connections
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: MIGRATE_IMAGES
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true      # Render makes a strong random secret
+      # ---- fill these in the Render dashboard ----
+      - key: DB_URL              # jdbc:postgresql://<neon-host>/<db>?sslmode=require
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS        # your Vercel address, e.g. https://shopsphere-xyz.vercel.app
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: UPI_ID
+        sync: false
+      - key: UPI_NAME
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false

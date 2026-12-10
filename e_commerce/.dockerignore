@@ -1,0 +1,12 @@
+target
+.idea
+.vscode
+.git
+.env
+.env.*
+*.iml
+*.log
+HELP.md
+javac.*.args
+Dockerfile
+.dockerignore

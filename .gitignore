@@ -1,0 +1,11 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# IDE files (IntelliJ keeps run-configuration secrets in .idea/workspace.xml)
+.idea/
+*.iml
+
+# Archives / build output
+*.zip
