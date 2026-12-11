@@ -9,3 +9,5 @@
 
 # Archives / build output
 *.zip
+.neon
+node_modules/
