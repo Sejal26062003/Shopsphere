@@ -20,6 +20,7 @@ import ProductGallery from "../components/ProductGallery";
 import Footer from "../components/Footer";
 import Toast from "../components/Toast";
 import Stars from "../components/Stars";
+import Reviews from "../components/Reviews";
 
 function ProductDetails() {
     const { id } = useParams();
@@ -30,6 +31,7 @@ function ProductDetails() {
     const [quantity, setQuantity] = useState(1);
     const [adding, setAdding] = useState(false);
     const [searchText, setSearchText] = useState("");
+    const [reviewSummary, setReviewSummary] = useState(null);
 
     const [message, setMessage] = useState({
         show: false,
@@ -53,6 +55,7 @@ function ProductDetails() {
             try {
                 setLoading(true);
                 setQuantity(1);
+                setReviewSummary(null);
 
                 const response = await api.get(`/products/${id}`);
 
@@ -172,6 +175,10 @@ function ProductDetails() {
     const soldOut = product.stock === 0;
     const lowStock = !soldOut && product.stock <= 5;
 
+    // Live numbers from the reviews below, or the ones saved on the product
+    const reviewCount = reviewSummary?.count ?? product.reviewCount ?? 0;
+    const reviewAverage = reviewSummary?.average ?? product.reviewAverage;
+
     return (
         <div className="page">
             {navbar}
@@ -201,8 +208,22 @@ function ProductDetails() {
                         <h1 className="display pd__title">{product.name}</h1>
 
                         <div className="pd__rating">
-                            <Stars rating={product.rating} size={15} />
-                            <span>{Number(product.rating || 0).toFixed(1)} rating</span>
+                            {/* Real customer average once there are reviews;
+                                until then the shop's starting rating */}
+                            <Stars rating={reviewCount > 0 ? reviewAverage : product.rating} size={15} />
+                            <span>{Number((reviewCount > 0 ? reviewAverage : product.rating) || 0).toFixed(1)}</span>
+                            <a
+                                href="#reviews"
+                                className="link"
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
+                                }}
+                            >
+                                {reviewCount > 0
+                                    ? `${reviewCount} review${reviewCount === 1 ? "" : "s"}`
+                                    : "Be the first to review"}
+                            </a>
                             <span style={{ color: "var(--faint)" }}>·</span>
                             <span>#{product.id}</span>
                         </div>
@@ -308,6 +329,13 @@ function ProductDetails() {
 
                     </div>
                 </div>
+
+                <Reviews
+                    key={product.id}
+                    productId={product.id}
+                    onSummary={setReviewSummary}
+                    notify={showMessage}
+                />
             </main>
 
             <Footer />

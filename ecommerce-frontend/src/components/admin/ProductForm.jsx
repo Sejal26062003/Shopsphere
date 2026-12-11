@@ -244,7 +244,7 @@ function ProductForm({ productId }) {
                     </label>
 
                     <label className="field">
-                        <span className="field__label">Rating (0–5)</span>
+                        <span className="field__label">Starting rating (until customers review)</span>
                         <input className="input" type="number" min="0" max="5" step="0.1" value={form.rating} onChange={set("rating")} />
                     </label>
                 </section>

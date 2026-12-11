@@ -26,9 +26,11 @@ services:
         value: "5"
       - key: MIGRATE_IMAGES
         value: "false"
-      - key: JWT_SECRET
-        generateValue: true      # Render makes a strong random secret
       # ---- fill these in the Render dashboard ----
+      # 48+ random characters. (Not "generateValue": Render makes 44-character
+      # values, which the app rejects as too short for its HS384 signatures.)
+      - key: JWT_SECRET
+        sync: false
       - key: DB_URL              # jdbc:postgresql://<neon-host>/<db>?sslmode=require
         sync: false
       - key: DB_USERNAME

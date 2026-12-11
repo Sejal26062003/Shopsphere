@@ -921,6 +921,8 @@ function Home() {
                                                 description={product.description}
                                                 category={product.category?.name}
                                                 rating={product.rating}
+                                                reviewAverage={product.reviewAverage}
+                                                reviewCount={product.reviewCount}
                                                 stock={product.stock}
                                                 galleryImages={product.galleryImages}
                                                 addToCart={addToCart}

@@ -8,6 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import com.sejal.e_commerce.repository.CartRepository;
 import com.sejal.e_commerce.repository.OrderItemRepository;
 import com.sejal.e_commerce.repository.ProductRepository;
+import com.sejal.e_commerce.repository.ReviewRepository;
 import com.sejal.e_commerce.repository.WishlistRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,7 @@ public class ProductService {
     private final CartRepository cartRepository;
     private final WishlistRepository wishlistRepository;
     private final OrderItemRepository orderItemRepository;
+    private final ReviewRepository reviewRepository;
     private final CloudinaryService cloudinaryService;
 
     public ProductService(
@@ -33,8 +35,10 @@ public class ProductService {
             CartRepository cartRepository,
             WishlistRepository wishlistRepository,
             OrderItemRepository orderItemRepository,
+            ReviewRepository reviewRepository,
             CloudinaryService cloudinaryService) {
 
+        this.reviewRepository = reviewRepository;
         this.productRepository = productRepository;
         this.cartRepository = cartRepository;
         this.wishlistRepository = wishlistRepository;
@@ -231,6 +235,7 @@ public class ProductService {
             cartRepository.deleteByProductId(id);
             wishlistRepository.deleteByProductId(id);
             orderItemRepository.deleteByProductId(id);
+            reviewRepository.deleteAllOfProduct(id);
 
             productRepository.deleteById(id);
 

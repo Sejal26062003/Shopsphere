@@ -60,7 +60,20 @@ public class Products {
     // products loaded from the database always have a list (maybe empty).
     private List<String> galleryImages;
 
+    // Starting rating typed by an admin; shown only until the product has
+    // real customer reviews
     private Double rating;
+
+    // Real average and number of customer reviews. Calculated by
+    // ReviewRepository.refreshProductRating only: never accepted from a
+    // request, and never overwritten when an admin edits the product.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "review_average", insertable = false, updatable = false)
+    private Double reviewAverage;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "review_count", insertable = false, updatable = false)
+    private Integer reviewCount;
 
     // Available quantity in inventory
     private Integer stock;

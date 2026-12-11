@@ -13,6 +13,8 @@ function ProductCard({
                          description,
                          category,
                          rating,
+                         reviewAverage,
+                         reviewCount,
                          stock,
                          galleryImages = [],
                          index = 0,
@@ -34,6 +36,9 @@ function ProductCard({
 
     const lowStock = typeof stock === "number" && stock > 0 && stock <= 5;
     const soldOut = stock === 0;
+
+    // Real customer average once there are reviews, else the starting rating
+    const stars = reviewCount > 0 ? reviewAverage : rating;
 
     // Second photo appears on hover, like most fashion stores
     const altImage = (galleryImages || []).find((url) => url && url !== imageUrl);
@@ -136,10 +141,10 @@ function ProductCard({
                     <p className="pcard__desc">{description}</p>
                 )}
 
-                {rating != null && (
+                {stars != null && (
                     <div className="pcard__meta">
-                        <Stars rating={rating} />
-                        <span>{Number(rating).toFixed(1)}</span>
+                        <Stars rating={stars} />
+                        <span>{Number(stars).toFixed(1)}{reviewCount > 0 && ` (${reviewCount})`}</span>
                     </div>
                 )}
             </div>

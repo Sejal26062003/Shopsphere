@@ -116,6 +116,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/payments/webhook").permitAll()
                         .requestMatchers(HttpMethod.GET, "/payments/config").permitAll()
 
+                        // PUBLIC, READ-ONLY: a product's reviews. ("*" is one
+                        // path part, so ".../{id}/mine" still needs a login)
+                        .requestMatchers(HttpMethod.GET, "/reviews/product/*").permitAll()
+
                         // PUBLIC: anonymous visit / product-view counting
                         // (strictly validated + rate-limited)
                         .requestMatchers(HttpMethod.POST, "/analytics/track")
@@ -259,6 +263,8 @@ public class SecurityConfig {
                 || tracking
                 || health
                 || payments
+                || ("GET".equals(request.getMethod())
+                        && uri.matches("/reviews/product/\\d+"))
                 || uri.startsWith("/users/login")
                 || uri.startsWith("/users/register")
                 || uri.startsWith("/password");

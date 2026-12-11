@@ -37,7 +37,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
             "/analytics/track", new Rule(60, MINUTE),
             // Each create opens a gateway order: keep scripts from spamming it
             "/payments/create", new Rule(20, MINUTE),
-            "/payments/verify", new Rule(30, MINUTE)
+            "/payments/verify", new Rule(30, MINUTE),
+            // Nobody writes reviews faster than this by hand
+            "/reviews", new Rule(10, MINUTE)
     );
 
     private static final long LONGEST_WINDOW = 15 * MINUTE;
