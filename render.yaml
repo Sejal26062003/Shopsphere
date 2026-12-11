@@ -11,7 +11,9 @@ services:
     region: singapore            # closest Render region to India
     rootDir: e_commerce
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /actuator/health
+    # "Is the app running?" only. The database is checked at startup; polling
+    # it here every few seconds would keep the free Neon database awake.
+    healthCheckPath: /actuator/health/liveness
     autoDeploy: true             # redeploys on every push to GitHub
     envVars:
       - key: SPRING_PROFILES_ACTIVE
