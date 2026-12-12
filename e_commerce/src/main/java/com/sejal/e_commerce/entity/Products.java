@@ -1,6 +1,8 @@
 package com.sejal.e_commerce.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sejal.e_commerce.config.SeasonSale;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -33,6 +35,20 @@ public class Products {
     private String description;
 
     private Double price;
+
+    // What a customer pays right now during a sale; null = no sale (pay
+    // "price"). Calculated, never stored and never accepted from a request.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public Double getSalePrice() {
+        return SeasonSale.reducedPrice(price);
+    }
+
+    // The price to charge. Every checkout must use this, not getPrice().
+    @JsonIgnore
+    public Double getCurrentPrice() {
+        Double reduced = getSalePrice();
+        return reduced != null ? reduced : price;
+    }
 
     // What one unit costs the shop (used to calculate real profit).
     // Business-private: accepted from admins in requests but never

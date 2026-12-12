@@ -1,5 +1,6 @@
 package com.sejal.e_commerce.controller;
 
+import com.sejal.e_commerce.config.SeasonSale;
 import com.sejal.e_commerce.entity.Products;
 import com.sejal.e_commerce.service.ProductService;
 import org.springframework.data.domain.Page;
@@ -21,9 +22,17 @@ public class ProductController {
     private static final int MAX_PAGE_SIZE = 50;
 
     private final ProductService productService;
+    private final SeasonSale seasonSale;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, SeasonSale seasonSale) {
         this.productService = productService;
+        this.seasonSale = seasonSale;
+    }
+
+    // The festive sale, for the banner (percent 0 = no sale)
+    @GetMapping("/products/sale")
+    public SeasonSale.Info sale() {
+        return seasonSale.info();
     }
 
     private static Pageable safePage(int page, int size) {

@@ -14,6 +14,7 @@ import {
 import api from "../services/axiosConfig";
 import { getImageSrc } from "../utils/image";
 import ThemeToggle from "./ThemeToggle";
+import Price from "./Price";
 
 function Navbar({
                     cartCount,
@@ -299,9 +300,7 @@ function Navbar({
                                             <span className="search__name" style={{ display: "block" }}>
                                                 {product.name}
                                             </span>
-                                            <span className="search__price price">
-                                                ₹{Number(product.price).toLocaleString("en-IN")}
-                                            </span>
+                                            <Price className="search__price" product={product} />
                                         </span>
                                     </button>
 

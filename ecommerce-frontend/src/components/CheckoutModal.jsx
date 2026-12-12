@@ -13,6 +13,8 @@ import {
     FiShield
 } from "react-icons/fi";
 
+import { priceOf, rupees } from "../utils/price";
+
 function formatDate(date) {
     return date.toLocaleDateString("en-IN", {
         day: "numeric",
@@ -25,8 +27,6 @@ function formatDateIso(isoDate) {
     const date = new Date(isoDate + "T00:00:00");
     return formatDate(date);
 }
-
-const rupees = (value) => `₹${Number(value).toLocaleString("en-IN")}`;
 
 function CheckoutModal({
     open,
@@ -297,7 +297,7 @@ function CheckoutModal({
                             {items.map((item) => (
                                 <div key={item.id} className="line-item">
                                     <span>{item.product.name} × {item.quantity}</span>
-                                    <span>{rupees(item.product.price * item.quantity)}</span>
+                                    <span>{rupees(priceOf(item.product) * item.quantity)}</span>
                                 </div>
                             ))}
                             <div className="line-item line-item--total">

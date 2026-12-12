@@ -20,7 +20,12 @@ import ProductCard from "../components/ProductCard";
 import Cart from "../components/Cart";
 import CheckoutModal from "../components/CheckoutModal";
 import Toast from "../components/Toast";
+import Price from "../components/Price";
+import SeasonBanner from "../components/SeasonBanner";
+import Snowfall from "../components/Snowfall";
 import { getPaymentConfig, payOnline } from "../services/payments";
+import { useSale } from "../services/sale";
+import { cartTotals } from "../utils/price";
 
 const MARQUEE = [
     "New arrivals every week",
@@ -56,6 +61,7 @@ function Home() {
     const navigate = useNavigate();
     const location = useLocation();
     const productsRef = useRef(null);
+    const sale = useSale();
 
     const userId = localStorage.getItem("userId");
 
@@ -715,6 +721,13 @@ function Home() {
                             HERO
                         ========================= */}
 
+                        {!searching && sale && (
+                            <>
+                                <Snowfall />
+                                <SeasonBanner sale={sale} onShop={scrollToProducts} />
+                            </>
+                        )}
+
                         {!searching && (
 
                             <section className="hero">
@@ -804,9 +817,7 @@ function Home() {
                                                             />
                                                             <div className="collage__label">
                                                                 <span>{product.name}</span>
-                                                                <span className="price">
-                                                                    ₹{Number(product.price).toLocaleString("en-IN")}
-                                                                </span>
+                                                                <Price product={product} />
                                                             </div>
                                                         </>
                                                     ) : (
@@ -917,6 +928,7 @@ function Home() {
                                                 id={product.id}
                                                 name={product.name}
                                                 price={product.price}
+                                                salePrice={product.salePrice}
                                                 imageUrl={product.imageUrl}
                                                 description={product.description}
                                                 category={product.category?.name}
@@ -971,12 +983,7 @@ function Home() {
                 key={checkoutOpen ? "open" : "closed"}
                 open={checkoutOpen}
                 items={cartItems}
-                totalAmount={cartItems.reduce(
-                    (total, item) =>
-                        total +
-                        item.product.price * item.quantity,
-                    0
-                )}
+                totalAmount={cartTotals(cartItems).total}
                 savedAddress={checkoutAddress}
                 savedPhone={checkoutPhone}
                 placing={placingOrder}

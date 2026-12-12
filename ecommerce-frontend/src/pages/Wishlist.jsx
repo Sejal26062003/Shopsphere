@@ -4,6 +4,7 @@ import { FiArrowLeft, FiHeart, FiShoppingBag, FiTrash2, FiImage } from "react-ic
 
 import api from "../services/axiosConfig";
 import { getImageSrc } from "../utils/image";
+import Price from "../components/Price";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -177,9 +178,7 @@ function Wishlist() {
                                     <div className="pcard__body">
                                         <div className="pcard__row">
                                             <h3 className="pcard__name">{item.product.name}</h3>
-                                            <span className="pcard__price price">
-                                                ₹{Number(item.product.price).toLocaleString("en-IN")}
-                                            </span>
+                                            <Price className="pcard__price" product={item.product} />
                                         </div>
 
                                         <p className="pcard__desc">{item.product.description}</p>

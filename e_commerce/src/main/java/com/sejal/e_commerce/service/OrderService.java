@@ -166,7 +166,7 @@ public class OrderService {
 
             double unitPrice = line.unitPricePaise() != null
                     ? line.unitPricePaise() / 100.0
-                    : product.getPrice();
+                    : product.getCurrentPrice();
 
             OrderItem orderItem = new OrderItem();
 
@@ -227,16 +227,18 @@ public class OrderService {
 
             if (product != null) {
                 totalAmount +=
-                        product.getPrice() * cart.getQuantity();
+                        product.getCurrentPrice() * cart.getQuantity();
             }
         }
+
+        totalAmount = Math.round(totalAmount * 100) / 100.0;
 
         String note = "ShopSphere order payment";
 
         String upiString =
                 "upi://pay?pa=" + encode(upiId)
                         + "&pn=" + encode(upiName)
-                        + "&am=" + totalAmount
+                        + "&am=" + String.format(java.util.Locale.ROOT, "%.2f", totalAmount)
                         + "&tn=" + encode(note)
                         + "&cu=INR";
 

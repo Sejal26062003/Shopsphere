@@ -3,12 +3,14 @@ import { FiImage, FiPlus, FiCamera } from "react-icons/fi";
 
 import WishlistButton from "./WishlistButton";
 import Stars from "./Stars";
+import Price from "./Price";
 import { getImageSrc } from "../utils/image";
 
 function ProductCard({
                          id,
                          name,
                          price,
+                         salePrice,
                          imageUrl,
                          description,
                          category,
@@ -132,9 +134,7 @@ function ProductCard({
             <div className="pcard__body">
                 <div className="pcard__row">
                     <h3 className="pcard__name">{name}</h3>
-                    <span className="pcard__price price">
-                        ₹{Number(price).toLocaleString("en-IN")}
-                    </span>
+                    <Price className="pcard__price" product={{ price, salePrice }} />
                 </div>
 
                 {description && (

@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 
+import { between, noise } from "../utils/noise";
+
 // Autumn palette: ember, amber, rust, ochre, deep brown
 const COLORS = ["#e8662a", "#f2a541", "#c2410c", "#d97706", "#a33a1c", "#f4c27a", "#8c3b1a"];
 
@@ -10,15 +12,6 @@ const SHAPES = {
     oval:
         "M12 2C6.5 6.5 5 12.5 12 22c7-9.5 5.5-15.5 0-20z"
 };
-
-// Deterministic "random" number in [0, 1) for leaf n and property k:
-// looks random, but is the same on every render (pure, no Math.random)
-const noise = (n, k) => {
-    const x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453;
-    return x - Math.floor(x);
-};
-
-const between = (n, k, min, max) => min + noise(n, k) * (max - min);
 
 // Pure CSS/SVG falling leaves: no images to download, no libraries.
 // Each leaf falls (outer span) while swaying and tumbling (inner span).

@@ -133,6 +133,7 @@ function AdminDashboard() {
                             <ul className="rows">
                                 {data.restock.map((p) => (
                                     <li key={p.id} className="row">
+
                                         <img className="row__img" src={getImageSrc(p.imageUrl, { width: 96, height: 96 })} alt="" />
                                         <div className="row__main">
                                             <div className="row__title">{p.name}</div>

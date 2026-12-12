@@ -106,7 +106,7 @@ public class PaymentService {
                         product.getName() + " doesn't have enough stock left");
             }
 
-            long unitPaise = Math.round(product.getPrice() * 100);
+            long unitPaise = Math.round(product.getCurrentPrice() * 100);
             lines.add(new OrderService.Line(product.getId(), item.getQuantity(), unitPaise));
             total += unitPaise * item.getQuantity();
         }

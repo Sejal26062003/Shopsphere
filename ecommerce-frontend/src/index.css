@@ -217,6 +217,9 @@ a {
 /* ---------- Layout ---------- */
 
 .page {
+  /* Glows and the hat may stick out, but never make a phone page wider.
+     (clip, not hidden: hidden would break the sticky top bar) */
+  overflow-x: clip;
   position: relative;
   min-height: 100vh;
   display: flex;
@@ -2123,6 +2126,10 @@ textarea.input {
 }
 
 .pd__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
   margin: 26px 0;
   font-size: 44px;
 }
@@ -3874,7 +3881,9 @@ html.reveal-ready [data-reveal="left"] {
 }
 
 html.reveal-ready [data-reveal="clip"] {
-  clip-path: inset(0 0 100% 0);
+  /* Not 100%: a fully clipped element never counts as "on screen", so it
+     would never be revealed (opacity already hides it) */
+  clip-path: inset(0 0 75% 0);
   transform: translateY(24px);
 }
 
@@ -4382,6 +4391,271 @@ html.reveal-ready [data-reveal].is-visible {
 
 .step-panel {
   animation: fadeUp 0.45s var(--ease-out) both;
+}
+
+/* ---------- Festive season: sale prices, banner, snow, hat ---------- */
+
+.price__was {
+  margin-left: 8px;
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--faint);
+}
+
+.pcard__price {
+  text-align: right;
+}
+
+.pcard__price .price__was {
+  display: block;
+  margin: 2px 0 0;
+}
+
+.collage__label .price__was {
+  color: inherit;
+  opacity: 0.65;
+}
+
+.sale-chip {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.summary__row--saved,
+.summary__row--saved span:last-child {
+  color: var(--success);
+}
+
+.season {
+  position: relative;
+  padding-top: 20px;
+  animation: fadeUp 0.7s var(--ease-out) both;
+}
+
+/* Own colours, the same in the dark and the light theme */
+.season__card {
+  --glow-1: #2c6b4d;
+  --ink: #fff6e6;
+  --gold: #ffd48a;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 34px 30px 24px;
+  border-radius: var(--r-xl);
+  color: var(--ink);
+  background:
+    radial-gradient(420px 220px at 78% 0%, var(--glow-1), transparent 70%),
+    linear-gradient(110deg, #0c2f22, #14452f 55%, #0e3526);
+  box-shadow: var(--shadow-md);
+}
+
+.season__card--new-year {
+  --glow-1: #51479f;
+  background:
+    radial-gradient(420px 220px at 78% 0%, var(--glow-1), transparent 70%),
+    linear-gradient(110deg, #15133a, #262259 55%, #1a1745);
+}
+
+/* String of lights along the top edge */
+.season__lights {
+  position: absolute;
+  inset: 0 26px auto;
+  display: flex;
+  justify-content: space-between;
+  border-top: 2px solid rgba(255, 246, 230, 0.22);
+}
+
+.season__lights i {
+  --bulb: #ff6b5e;
+  width: 7px;
+  height: 10px;
+  margin-top: 2px;
+  border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+  background: var(--bulb);
+  box-shadow: 0 2px 10px 1px var(--bulb);
+  animation: twinkle 2.4s ease-in-out calc(var(--i) * -0.55s) infinite;
+}
+
+.season__lights i:nth-child(4n + 2) { --bulb: #ffd166; }
+.season__lights i:nth-child(4n + 3) { --bulb: #7ee2a8; }
+.season__lights i:nth-child(4n) { --bulb: #8ecbff; }
+
+@keyframes twinkle {
+  50% { opacity: 0.35; }
+}
+
+.season__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.season__title {
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.15;
+}
+
+.season__title em {
+  color: var(--gold);
+}
+
+.season__sub {
+  margin-top: 4px;
+  font-size: 14.5px;
+  opacity: 0.85;
+}
+
+.season__offer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.season__offer b {
+  font-size: 50px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.season__btn {
+  --btn-bg: var(--gold);
+  --btn-fg: #14291f;
+  background: var(--gold);
+  color: #14291f;
+  flex-shrink: 0;
+}
+
+/* Hat: sits on the corner of the product photo, or inside the banner */
+.hat {
+  display: block;
+  flex-shrink: 0;
+  width: 76px;
+  transform-origin: 50% 90%;
+  animation: hat-nod 4.5s ease-in-out infinite;
+}
+
+.hat svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+}
+
+.pd__media > .hat {
+  --tilt: 20deg;
+  position: absolute;
+  top: -48px;
+  right: -28px;
+  z-index: 4;
+  width: 112px;
+  pointer-events: none;
+}
+
+.pd__media > .hat svg {
+  transform: scaleX(-1);
+}
+
+@keyframes hat-nod {
+  0%, 100% { transform: rotate(var(--tilt, -6deg)); }
+  50% { transform: rotate(calc(var(--tilt, -6deg) + 5deg)); }
+}
+
+.snow {
+  --flake: #ffffff;
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* White would be invisible on the light theme */
+:root[data-theme="light"] .snow {
+  --flake: #8fb2cf;
+}
+
+.snow__flake {
+  position: absolute;
+  top: 0;
+  color: var(--flake);
+  opacity: var(--fade);
+  animation: snow-fall var(--fall) linear var(--delay) infinite;
+}
+
+.snow__flake > * {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  animation: snow-sway var(--sway) ease-in-out infinite alternate;
+}
+
+.snow__flake > i {
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@keyframes snow-fall {
+  from { transform: translate3d(0, -30px, 0); }
+  to { transform: translate3d(var(--drift), 102vh, 0); }
+}
+
+@keyframes snow-sway {
+  from { transform: translateX(-12px) rotate(-30deg); }
+  to { transform: translateX(12px) rotate(30deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+}
+
+@media (max-width: 900px) {
+  .season__card {
+    flex-wrap: wrap;
+    gap: 16px 18px;
+    padding: 32px 20px 20px;
+  }
+
+  .season__btn {
+    flex: 1;
+  }
+
+  .pd__media > .hat {
+    top: -36px;
+    right: 6px;
+    width: 84px;
+  }
+}
+
+@media (max-width: 600px) {
+  .season__card .hat {
+    width: 58px;
+  }
+
+  .season__text {
+    flex: 1 1 60%;
+  }
+
+  .season__offer b {
+    font-size: 40px;
+  }
+
+  .season__btn {
+    padding-inline: 14px;
+  }
+
+  .season__lights i:nth-child(even),
+  .snow__flake:nth-child(even) {
+    display: none;
+  }
 }
 
 /* ---------- My profile ---------- */

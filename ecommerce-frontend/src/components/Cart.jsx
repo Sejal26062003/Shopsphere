@@ -12,14 +12,14 @@ import {
 
 import { getImageSrc } from "../utils/image";
 
-const rupees = (value) => `₹${Number(value).toLocaleString("en-IN")}`;
+import { useSale } from "../services/sale";
+import { cartTotals, priceOf, rupees } from "../utils/price";
+import Price from "./Price";
 
 function Cart({ cartItems, removeFromCart, updateCartQuantity, setShowCart, onCheckout }) {
 
-    const totalAmount = cartItems.reduce(
-        (total, item) => total + item.product.price * item.quantity,
-        0
-    );
+    const sale = useSale();
+    const { before, saved, total } = cartTotals(cartItems);
 
     const itemCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
@@ -81,7 +81,7 @@ function Cart({ cartItems, removeFromCart, updateCartQuantity, setShowCart, onCh
                                 <div style={{ minWidth: 0 }}>
                                     <h3 className="citem__name">{item.product.name}</h3>
                                     <p className="citem__unit">
-                                        {rupees(item.product.price)} each
+                                        <Price product={item.product} /> each
                                     </p>
 
                                     <div className="stepper" aria-label="Quantity">
@@ -112,7 +112,7 @@ function Cart({ cartItems, removeFromCart, updateCartQuantity, setShowCart, onCh
 
                                 <div className="citem__side">
                                     <span className="citem__total price">
-                                        {rupees(item.product.price * item.quantity)}
+                                        {rupees(priceOf(item.product) * item.quantity)}
                                     </span>
 
                                     <button
@@ -132,8 +132,15 @@ function Cart({ cartItems, removeFromCart, updateCartQuantity, setShowCart, onCh
 
                         <div className="summary__row">
                             <span>Subtotal ({itemCount} item{itemCount === 1 ? "" : "s"})</span>
-                            <span>{rupees(totalAmount)}</span>
+                            <span>{rupees(before)}</span>
                         </div>
+
+                        {saved > 0 && (
+                            <div className="summary__row summary__row--saved">
+                                <span>{sale ? `${sale.name} (${sale.percent}% off)` : "Sale discount"}</span>
+                                <span>−{rupees(saved)}</span>
+                            </div>
+                        )}
 
                         <div className="summary__row">
                             <span>Delivery</span>
@@ -142,7 +149,7 @@ function Cart({ cartItems, removeFromCart, updateCartQuantity, setShowCart, onCh
 
                         <div className="summary__total">
                             <span style={{ fontWeight: 700 }}>Total</span>
-                            <span className="price">{rupees(totalAmount)}</span>
+                            <span className="price">{rupees(total)}</span>
                         </div>
 
                         <button

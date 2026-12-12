@@ -21,10 +21,14 @@ import Footer from "../components/Footer";
 import Toast from "../components/Toast";
 import Stars from "../components/Stars";
 import Reviews from "../components/Reviews";
+import Price from "../components/Price";
+import FestiveHat from "../components/FestiveHat";
+import { useSale } from "../services/sale";
 
 function ProductDetails() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const sale = useSale();
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -194,6 +198,7 @@ function ProductDetails() {
                 <div className="pd">
 
                     <div className="pd__media">
+                        {sale && <FestiveHat theme={sale.theme} />}
                         <ProductGallery
                             key={product.id}
                             images={getProductImages(product)}
@@ -228,8 +233,11 @@ function ProductDetails() {
                             <span>#{product.id}</span>
                         </div>
 
-                        <div className="price pd__price">
-                            ₹{Number(product.price).toLocaleString("en-IN")}
+                        <div className="pd__price">
+                            <Price product={product} />
+                            {sale && product.salePrice != null && (
+                                <span className="sale-chip">{sale.percent}% off · {sale.name}</span>
+                            )}
                         </div>
 
                         <p className="pd__desc">{product.description}</p>
