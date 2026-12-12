@@ -2410,6 +2410,11 @@ textarea.input {
   color: var(--faint);
 }
 
+.footer__author {
+  font-weight: 700;
+  color: var(--accent-2);
+}
+
 /* ---------- Wishlist page ---------- */
 
 .wcard {

@@ -65,7 +65,7 @@ function Footer() {
 
                 <div className="footer__bottom">
                     <span>© {new Date().getFullYear()} ShopSphere</span>
-                    <span>Built with React &amp; Spring Boot</span>
+                    <span>Built by <strong className="footer__author">Sejal</strong> with React &amp; Spring Boot</span>
                 </div>
 
             </div>
