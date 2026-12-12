@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 @Getter
@@ -38,6 +39,18 @@ public class User {
     private String address;
 
     private String phone;
+
+    // Optional personal details. Sent only to the person themself (see
+    // ProfileController); @JsonIgnore keeps them out of every other answer
+    // that contains a User, such as orders, carts and the admin panel.
+    // The birth date is stored instead of the age, which would go out of date.
+    @JsonIgnore
+    private LocalDate dateOfBirth;
+
+    // FEMALE, MALE or OTHER; empty = prefers not to say
+    @JsonIgnore
+    @Column(length = 10)
+    private String gender;
 
     // When the password was last changed. Login tokens issued before
     // this moment are rejected, so a reset logs out every old session.

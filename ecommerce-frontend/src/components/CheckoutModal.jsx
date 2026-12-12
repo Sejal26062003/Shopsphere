@@ -329,6 +329,7 @@ function CheckoutModal({
                                             setAddress(event.target.value)
                                         }
                                         rows="3"
+                                        maxLength={250}
                                         placeholder="House no., street, city, PIN code"
                                     />
                                 </label>

@@ -441,6 +441,14 @@ function Navbar({
                                     <button
                                         type="button"
                                         className="menu__item"
+                                        onClick={() => goTo("/profile")}
+                                    >
+                                        <FiUser size={17} /> My profile
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="menu__item"
                                         onClick={() => goTo("/orders")}
                                     >
                                         <FiPackage size={17} /> My orders

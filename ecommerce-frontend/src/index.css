@@ -4384,6 +4384,126 @@ html.reveal-ready [data-reveal].is-visible {
   animation: fadeUp 0.45s var(--ease-out) both;
 }
 
+/* ---------- My profile ---------- */
+
+.profile {
+  padding-top: 24px;
+  padding-bottom: 90px;
+}
+
+.profile__head {
+  margin: 28px 0 32px;
+}
+
+.profile__title {
+  font-size: clamp(38px, 5vw, 60px);
+  margin-top: 12px;
+}
+
+.profile__grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.profile__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 22px;
+}
+
+.profile__avatar {
+  width: 88px;
+  height: 88px;
+  font-size: 34px;
+}
+
+.profile__name {
+  margin-top: 20px;
+  font-size: 19px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.profile__email {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.profile__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+  padding: 30px;
+}
+
+/* The grid gap does the spacing here */
+.card.profile__form .field.field {
+  margin-top: 0;
+}
+
+.profile__section,
+.profile__wide {
+  grid-column: 1 / -1;
+}
+
+.profile__section {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.profile__section:not(:first-child) {
+  margin-top: 10px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.profile__age {
+  margin-left: 6px;
+  color: var(--accent-2);
+}
+
+.profile__hint {
+  font-size: 12.5px;
+}
+
+.profile__form .input:read-only:not(select) {
+  color: var(--muted);
+  cursor: default;
+}
+
+.profile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .profile__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .profile__form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px;
+  }
+}
+
 /* ---------- Product reviews ---------- */
 
 .reviews {

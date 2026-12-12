@@ -106,6 +106,8 @@ public class AccountDeletionService {
         user.setEmail("deleted-" + userId + "@deleted.invalid");
         user.setPhone(null);
         user.setAddress(null);
+        user.setDateOfBirth(null);
+        user.setGender(null);
         user.setRole(Role.USER);
         // Random and never stored anywhere (BCrypt accepts at most 72 characters)
         user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
