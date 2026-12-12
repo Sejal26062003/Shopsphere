@@ -32,6 +32,9 @@ const ageFrom = (dateOfBirth) => {
     return now.slice(5) < dateOfBirth.slice(5) ? years - 1 : years;
 };
 
+// The star is only for the eye: screen readers announce "required" themselves
+const Required = () => <span className="profile__star" aria-hidden="true">*</span>;
+
 function Profile() {
 
     const navigate = useNavigate();
@@ -85,16 +88,17 @@ function Profile() {
         e.preventDefault();
 
         if (!form.name.trim()) return showToast("Please enter your name", "error");
-        if (form.phone && form.phone.length !== 10) return showToast("Contact number must be 10 digits", "error");
+        if (form.phone.length !== 10) return showToast("Contact number must be 10 digits", "error");
+        if (!form.address.trim()) return showToast("Please enter your delivery address", "error");
 
         setSaving(true);
         try {
             const { data } = await api.put("/users/me", {
                 name: form.name,
-                phone: form.phone || null,
+                phone: form.phone,
+                address: form.address,
                 dateOfBirth: form.dateOfBirth || null,
-                gender: form.gender || null,
-                address: form.address || null
+                gender: form.gender || null
             });
             setProfile(data);
             setForm(toForm(data));
@@ -162,10 +166,13 @@ function Profile() {
 
                         <form className="card profile__form" onSubmit={submit}>
 
-                            <h2 className="profile__section">Personal details</h2>
+                            <h2 className="profile__section">
+                                Personal details
+                                <span className="muted profile__legend"><Required /> required</span>
+                            </h2>
 
                             <label className="field profile__wide">
-                                <span className="field__label">Full name</span>
+                                <span className="field__label">Full name <Required /></span>
                                 <span className="input-wrap">
                                     <FiUser size={16} />
                                     <input className="input" type="text" autoComplete="name" required maxLength={80} value={form.name} onChange={set("name")} />
@@ -195,7 +202,7 @@ function Profile() {
                             <h2 className="profile__section">Contact &amp; delivery</h2>
 
                             <label className="field">
-                                <span className="field__label">Email</span>
+                                <span className="field__label">Email <Required /></span>
                                 <span className="input-wrap">
                                     <FiMail size={16} />
                                     <input className="input" type="email" value={profile.email || ""} readOnly aria-describedby="email-note" />
@@ -204,16 +211,16 @@ function Profile() {
                             </label>
 
                             <label className="field">
-                                <span className="field__label">Contact number</span>
+                                <span className="field__label">Contact number <Required /></span>
                                 <span className="input-wrap">
                                     <FiPhone size={16} />
-                                    <input className="input" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="10-digit number" value={form.phone} onChange={set("phone")} />
+                                    <input className="input" type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={10} placeholder="10-digit number" value={form.phone} onChange={set("phone")} />
                                 </span>
                             </label>
 
                             <label className="field profile__wide">
-                                <span className="field__label">Delivery address</span>
-                                <textarea className="input" rows={3} autoComplete="street-address" maxLength={250} placeholder="House no., street, city, state, PIN code" value={form.address} onChange={set("address")} />
+                                <span className="field__label">Delivery address <Required /></span>
+                                <textarea className="input" rows={3} autoComplete="street-address" required maxLength={250} placeholder="House no., street, city, state, PIN code" value={form.address} onChange={set("address")} />
                                 <span className="muted profile__hint">Filled in for you at checkout.</span>
                             </label>
 

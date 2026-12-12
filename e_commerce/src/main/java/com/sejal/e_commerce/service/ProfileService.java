@@ -45,7 +45,8 @@ public class ProfileService {
         return describe(find(userId));
     }
 
-    // Saves the whole form: an empty optional field clears the old value
+    // Saves the whole form. Name, phone and address are required; leaving
+    // the birth date or gender empty clears the old value.
     @Transactional
     public Profile update(Long userId, Details details) {
 
@@ -63,11 +64,19 @@ public class ProfileService {
             throw invalid("Please keep your name under " + MAX_NAME + " characters");
         }
 
-        if (phone != null && !phone.matches("\\d{10}")) {
+        if (phone == null) {
+            throw invalid("Please enter your contact number");
+        }
+
+        if (!phone.matches("\\d{10}")) {
             throw invalid("Contact number must be 10 digits");
         }
 
-        if (address != null && address.length() > MAX_ADDRESS) {
+        if (address == null) {
+            throw invalid("Please enter your delivery address");
+        }
+
+        if (address.length() > MAX_ADDRESS) {
             throw invalid("Please keep your address under " + MAX_ADDRESS + " characters");
         }
 
