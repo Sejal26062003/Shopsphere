@@ -48,4 +48,13 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     @Modifying(flushAutomatically = true)
     @Query("DELETE FROM Review r WHERE r.productId = :productId")
     void deleteAllOfProduct(@Param("productId") Long productId);
+
+    // Products this person reviewed, lowest id first (always locking in
+    // the same order means two deletions can never block each other)
+    @Query("SELECT DISTINCT r.productId FROM Review r WHERE r.userId = :userId ORDER BY r.productId")
+    List<Long> productsReviewedBy(@Param("userId") Long userId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("DELETE FROM Review r WHERE r.userId = :userId")
+    void deleteAllOfUser(@Param("userId") Long userId);
 }

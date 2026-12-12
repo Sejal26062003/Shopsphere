@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FiSearch, FiChevronLeft, FiChevronRight, FiShield } from "react-icons/fi";
+import { FiSearch, FiChevronLeft, FiChevronRight, FiShield, FiTrash2 } from "react-icons/fi";
 
 import api from "../services/api";
 import { count } from "../utils/format";
@@ -36,6 +36,8 @@ function AdminUsers() {
     const [error, setError] = useState("");
     const [pending, setPending] = useState(null); // { user, role }
     const [saving, setSaving] = useState(false);
+    const [deleting, setDeleting] = useState(null); // user to delete
+    const [reload, setReload] = useState(0);
     const [toast, setToast] = useState({ show: false });
     const toastTimer = useRef(null);
 
@@ -68,7 +70,26 @@ function AdminUsers() {
         return () => {
             current = false;
         };
-    }, [page, q]);
+    }, [page, q, reload]);
+
+    // The server decides what happens (see AccountDeletionService):
+    // full delete, or wipe personal details if they have past orders
+    const deleteUser = async () => {
+        setSaving(true);
+        try {
+            const { data: result } = await api.delete(`/users/${deleting.id}`);
+            showToast(result?.message || "Account deleted");
+            setDeleting(null);
+            // Last person on a later page: step back instead of an empty page
+            if (data?.content?.length === 1 && page > 0) setPage(page - 1);
+            else setReload((n) => n + 1);
+        } catch (err) {
+            showToast(err.response?.data?.message || "Could not delete the account.", "error");
+            setDeleting(null);
+        } finally {
+            setSaving(false);
+        }
+    };
 
     const applyRole = async () => {
         const { user, role } = pending;
@@ -123,15 +144,16 @@ function AdminUsers() {
                             <th>Person</th>
                             <th>Current role</th>
                             <th>Change role</th>
+                            <th aria-label="Delete" />
                         </tr>
                     </thead>
                     <tbody>
                         {!data && Array.from({ length: 6 }, (_, i) => (
-                            <tr key={i}><td colSpan={3}><div className="skeleton" style={{ height: 40 }} /></td></tr>
+                            <tr key={i}><td colSpan={4}><div className="skeleton" style={{ height: 40 }} /></td></tr>
                         ))}
 
                         {data && users.length === 0 && (
-                            <tr><td colSpan={3} className="muted" style={{ textAlign: "center", padding: 40 }}>No one matches “{q}”.</td></tr>
+                            <tr><td colSpan={4} className="muted" style={{ textAlign: "center", padding: 40 }}>No one matches “{q}”.</td></tr>
                         )}
 
                         {users.map((u) => {
@@ -168,6 +190,19 @@ function AdminUsers() {
                                             ))}
                                         </select>
                                     </td>
+                                    <td style={{ textAlign: "right" }}>
+                                        {!isMe && (
+                                            <button
+                                                type="button"
+                                                className="icon-btn icon-btn--danger"
+                                                title="Delete account"
+                                                aria-label={`Delete the account of ${u.name || u.email}`}
+                                                onClick={() => setDeleting(u)}
+                                            >
+                                                <FiTrash2 size={15} />
+                                            </button>
+                                        )}
+                                    </td>
                                 </tr>
                             );
                         })}
@@ -188,7 +223,7 @@ function AdminUsers() {
             )}
 
             <p className="muted note">
-                <FiShield size={14} /> You can't change your own role, so the store always keeps at least one super admin.
+                <FiShield size={14} /> You can't change your own role or delete yourself, so the store always keeps at least one super admin.
             </p>
 
             <ConfirmDialog
@@ -200,6 +235,17 @@ function AdminUsers() {
                 confirmLabel="Change role"
                 onConfirm={applyRole}
                 onCancel={() => setPending(null)}
+            />
+
+            <ConfirmDialog
+                open={Boolean(deleting)}
+                danger
+                busy={saving}
+                title={deleting ? `Delete ${deleting.name || deleting.email}?` : ""}
+                message="They are signed out at once and can never sign in again. Their cart, wishlist and reviews are removed. If they have past orders, those stay in your records as “Deleted customer”. This can't be undone."
+                confirmLabel="Delete account"
+                onConfirm={deleteUser}
+                onCancel={() => setDeleting(null)}
             />
         </AdminLayout>
     );

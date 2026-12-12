@@ -19,6 +19,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     long countByStatus(String status);
 
+    boolean existsByUserId(Long userId);
+
+    long countByUserIdAndStatusIn(Long userId, java.util.Collection<String> statuses);
+
     Optional<Order> findFirstByPaymentRef(String paymentRef);
 
     // Row lock so a refund can never be sent twice for the same order

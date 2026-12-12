@@ -24,4 +24,8 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
     @Modifying
     @Query("DELETE FROM Wishlist w WHERE w.product.id = :productId")
     void deleteByProductId(Long productId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("DELETE FROM Wishlist w WHERE w.user.id = :userId")
+    void deleteAllOfUser(Long userId);
 }

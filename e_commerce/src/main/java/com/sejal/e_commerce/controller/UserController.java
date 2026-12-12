@@ -5,6 +5,7 @@ import com.sejal.e_commerce.dto.LoginResponse;
 import com.sejal.e_commerce.dto.RoleUpdateRequest;
 import com.sejal.e_commerce.entity.User;
 import com.sejal.e_commerce.security.CurrentUser;
+import com.sejal.e_commerce.service.AccountDeletionService;
 import com.sejal.e_commerce.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +19,12 @@ import java.util.Optional;
 public class UserController {
 
     private final UserService userService;
+    private final AccountDeletionService accountDeletionService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService,
+                          AccountDeletionService accountDeletionService) {
         this.userService = userService;
+        this.accountDeletionService = accountDeletionService;
     }
 
     @PostMapping("/users/register")
@@ -161,7 +165,13 @@ public class UserController {
                             "You cannot delete your own account"));
         }
 
-        return ResponseEntity.ok(userService.deleteUser(id));
+        AccountDeletionService.Outcome outcome = accountDeletionService.delete(id);
+
+        return ResponseEntity.ok(Map.of(
+                "outcome", outcome.name(),
+                "message", outcome == AccountDeletionService.Outcome.DELETED
+                        ? "Account deleted"
+                        : "Account deleted. Their past orders are kept as \"Deleted customer\"."));
     }
 
     @PutMapping("/users/{id}/address")

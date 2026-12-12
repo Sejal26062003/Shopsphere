@@ -19,4 +19,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
             String name, String email, Pageable pageable);
 
     long countByRole(Role role);
+
+    // The same, without deleted accounts
+    Page<User> findByDeletedAtIsNull(Pageable pageable);
+
+    Page<User> findByDeletedAtIsNullAndNameContainingIgnoreCaseOrDeletedAtIsNullAndEmailContainingIgnoreCase(
+            String name, String email, Pageable pageable);
+
+    long countByRoleAndDeletedAtIsNull(Role role);
 }

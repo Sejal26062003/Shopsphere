@@ -15,6 +15,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     Optional<Payment> findByRazorpayPaymentId(String razorpayPaymentId);
 
+    boolean existsByUserId(Long userId);
+
     // Row lock: the browser confirmation and Razorpay's webhook can arrive
     // at the same moment; only one of them may turn a payment into an order
     @Lock(LockModeType.PESSIMISTIC_WRITE)

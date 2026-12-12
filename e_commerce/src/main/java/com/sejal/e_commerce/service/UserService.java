@@ -88,6 +88,7 @@ public class UserService {
         // Same message for both cases so attackers cannot find out
         // which email addresses have an account.
         if (user.isEmpty()
+                || user.get().getDeletedAt() != null
                 || loginRequest.getPassword() == null
                 || !passwordEncoder.matches(
                         loginRequest.getPassword(),
@@ -174,18 +175,6 @@ public class UserService {
         }
 
         return null;
-    }
-
-    public String deleteUser(Long id) {
-
-        if (userRepository.existsById(id)) {
-
-            userRepository.deleteById(id);
-
-            return "User deleted successfully";
-        }
-
-        return "User not found";
     }
 
     public User changeUserRole(Long id, Role newRole) {

@@ -44,6 +44,13 @@ public class User {
     @JsonIgnore
     private Instant passwordChangedAt;
 
+    // Set when a super admin deletes an account that has past orders.
+    // The row stays so those orders keep their customer, but every
+    // personal detail is wiped and the account can never sign in again
+    // (see AccountDeletionService).
+    @JsonIgnore
+    private Instant deletedAt;
+
     // Call whenever the password changes. Truncated to whole seconds
     // because token issue times are stored in whole seconds.
     public void markPasswordChanged() {

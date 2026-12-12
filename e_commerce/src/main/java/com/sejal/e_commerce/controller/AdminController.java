@@ -91,9 +91,9 @@ public class AdminController {
         }
         result.put("orders", orders);
 
-        result.put("customers", userRepository.countByRole(Role.USER));
-        result.put("admins", userRepository.countByRole(Role.ADMIN)
-                + userRepository.countByRole(Role.SUPER_ADMIN));
+        result.put("customers", userRepository.countByRoleAndDeletedAtIsNull(Role.USER));
+        result.put("admins", userRepository.countByRoleAndDeletedAtIsNull(Role.ADMIN)
+                + userRepository.countByRoleAndDeletedAtIsNull(Role.SUPER_ADMIN));
 
         result.put("restock", rows(
                 productRepository.findTop8ByStockLessThanEqualOrderByStockAsc(LOW_STOCK)));
@@ -246,9 +246,10 @@ public class AdminController {
 
         Pageable pageable = page(page, size, Sort.by("id").ascending());
 
+        // Deleted accounts are not listed
         Page<User> result = keyword.isEmpty()
-                ? userRepository.findAll(pageable)
-                : userRepository.findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                ? userRepository.findByDeletedAtIsNull(pageable)
+                : userRepository.findByDeletedAtIsNullAndNameContainingIgnoreCaseOrDeletedAtIsNullAndEmailContainingIgnoreCase(
                 keyword, keyword, pageable);
 
         // Only what the page needs (no address / phone)
@@ -305,7 +306,8 @@ public class AdminController {
     private static Map<String, Object> orderDetail(Order o) {
 
         Map<String, Object> row = orderSummary(o);
-        row.put("customerEmail", o.getUser() == null ? null : o.getUser().getEmail());
+        row.put("customerEmail", o.getUser() == null || o.getUser().getDeletedAt() != null
+                ? null : o.getUser().getEmail());
         row.put("paymentMethod", o.getPaymentMethod());
         row.put("paymentRef", o.getPaymentRef());
         row.put("paymentStatus", o.getPaymentStatus() != null ? o.getPaymentStatus()

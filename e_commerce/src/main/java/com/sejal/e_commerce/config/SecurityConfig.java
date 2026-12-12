@@ -195,6 +195,7 @@ public class SecurityConfig {
             }
 
             User user = userRepository.findById(number.longValue())
+                    .filter(u -> u.getDeletedAt() == null)
                     .orElseThrow(() -> new InvalidBearerTokenException(
                             "Account no longer exists"));
 

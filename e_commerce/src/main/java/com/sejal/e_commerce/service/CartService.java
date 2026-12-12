@@ -6,7 +6,9 @@ import com.sejal.e_commerce.entity.Products;
 import com.sejal.e_commerce.repository.AnalyticsEventRepository;
 import com.sejal.e_commerce.repository.CartRepository;
 import com.sejal.e_commerce.repository.ProductRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,11 +35,13 @@ public class CartService {
         Long productId = cart.getProduct().getId();
 
         Products product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Product not found"));
 
         // Product Out Of Stock
         if (product.getStock() <= 0) {
-            throw new RuntimeException("Product is out of stock");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Product is out of stock");
         }
 
         Optional<Cart> existingCartItem =
@@ -50,9 +54,8 @@ public class CartService {
 
             // Quantity cannot exceed stock
             if (cartItem.getQuantity() >= product.getStock()) {
-                throw new RuntimeException(
-                        "Maximum available stock reached"
-                );
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Maximum available stock reached");
             }
 
             cartItem.setQuantity(cartItem.getQuantity() + 1);
@@ -124,9 +127,8 @@ public class CartService {
 
         // Quantity validation
         if (quantity > product.getStock()) {
-            throw new RuntimeException(
-                    "Only " + product.getStock() + " items available"
-            );
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Only " + product.getStock() + " items available");
         }
 
         cartItem.setQuantity(quantity);
