@@ -326,7 +326,7 @@ function Navbar({
 
                     <button
                         type="button"
-                        className="icon-btn"
+                        className="icon-btn nav__home"
                         aria-label="Home"
                         title="Home"
                         onClick={goHome}
@@ -338,7 +338,9 @@ function Navbar({
 
                     <button
                         type="button"
-                        className="icon-btn nav__hide-sm"
+                        // Signed in: always shown. Signed out it only leads to
+                        // the sign-in page, so phones skip it to save room.
+                        className={`icon-btn ${userId ? "nav__wish" : "nav__hide-sm"}`}
                         aria-label="Wishlist"
                         title="Wishlist"
                         onClick={() => {

@@ -5227,9 +5227,50 @@ html.reveal-ready [data-reveal].is-visible {
     height: auto;
   }
 
+  /* Only top and bottom: the sides keep the page margin, so the logo
+     and icons don't touch the screen edges */
   .nav__inner {
     flex-wrap: wrap;
-    padding: 12px 0;
+    gap: 10px 8px;
+    padding-block: 10px 12px;
+  }
+
+  /* Phone top bar: logo and buttons on one line, search below */
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand__mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand__mark::after {
+    inset: 7px;
+  }
+
+  .brand__name {
+    font-size: clamp(19px, 5.8vw, 23px);
+  }
+
+  .nav__actions {
+    gap: 6px;
+  }
+
+  .nav__actions .icon-btn,
+  .nav__actions .avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav__actions .btn--sm {
+    padding-inline: 14px;
+  }
+
+  /* The logo already goes home */
+  .nav__home {
+    display: none;
   }
 
   .search {
@@ -5311,6 +5352,31 @@ html.reveal-ready [data-reveal].is-visible {
 @media (max-width: 420px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 380px) {
+  .nav__actions {
+    gap: 4px;
+  }
+
+  .nav__actions .icon-btn,
+  .nav__actions .avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Smallest phones (320px): the wishlist is still in the account menu */
+@media (max-width: 350px) {
+  .nav__wish {
+    display: none;
   }
 }
 
