@@ -48,6 +48,8 @@ function Home() {
     const [showCart, setShowCart] = useState(false);
     const [searchText, setSearchText] = useState("");
     const [searchResults, setSearchResults] = useState([]);
+    const [resultsFor, setResultsFor] = useState("");
+    const [searchFailed, setSearchFailed] = useState(false);
 
     const [checkoutOpen, setCheckoutOpen] = useState(false);
     const [checkoutAddress, setCheckoutAddress] = useState("");
@@ -626,10 +628,17 @@ function Home() {
 
     useEffect(() => {
 
+        const query = searchText.trim();
+
+        // Set when the user types again: an older, slower answer must not
+        // replace the results of the newer search
+        let outdated = false;
+
         const searchProducts = async () => {
 
-            if (!searchText.trim()) {
+            if (!query) {
                 setSearchResults([]);
+                setResultsFor("");
                 return;
             }
 
@@ -639,21 +648,32 @@ function Home() {
                     `/products/search?keyword=${encodeURIComponent(searchText)}`
                 );
 
+                if (outdated) return;
+
                 setSearchResults(response.data);
+                setSearchFailed(false);
 
             } catch (error) {
+
+                if (outdated) return;
 
                 console.error("Search failed:", error);
 
                 setSearchResults([]);
+                setSearchFailed(true);
             }
+
+            setResultsFor(query);
         };
 
         const timer = setTimeout(() => {
             searchProducts();
         }, 300);
 
-        return () => clearTimeout(timer);
+        return () => {
+            outdated = true;
+            clearTimeout(timer);
+        };
 
     }, [searchText]);
 
@@ -665,6 +685,9 @@ function Home() {
         productsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
     const searching = Boolean(searchText.trim());
+
+    // Still waiting for the results of what's in the search box
+    const searchLoading = searching && resultsFor !== searchText.trim();
 
     const displayedProducts = searching ? searchResults : products;
 
@@ -879,7 +902,9 @@ function Home() {
                                             {sectionTitle}
                                         </h2>
                                         <p className="section__sub">
-                                            {searching
+                                            {searchLoading
+                                                ? "Searching…"
+                                                : searching
                                                 ? `${displayedProducts.length} product${displayedProducts.length === 1 ? "" : "s"} found`
                                                 : selectedCategory === "All"
                                                     ? "A rotating selection from every corner of the store."
@@ -905,7 +930,14 @@ function Home() {
                                     )}
                                 </div>
 
-                                {loadingProducts && !searching ? (
+                                {searchLoading ? (
+
+                                    <div className="search-wait" role="status">
+                                        <span className="spinner search-wait__spinner" aria-hidden="true" />
+                                        <span>Searching for “{searchText.trim()}”…</span>
+                                    </div>
+
+                                ) : loadingProducts && !searching ? (
 
                                     <div className="grid">
                                         {Array.from({ length: 8 }, (_, index) => (
@@ -952,9 +984,13 @@ function Home() {
                                         <span className="empty__icon">
                                             <FiSearch size={30} />
                                         </span>
-                                        <h3 className="display empty__title">Nothing here yet</h3>
+                                        <h3 className="display empty__title">
+                                            {searching && searchFailed ? "Search didn’t work" : "Nothing here yet"}
+                                        </h3>
                                         <p className="muted">
-                                            {searching
+                                            {searching && searchFailed
+                                                ? "Check your internet connection and try again."
+                                                : searching
                                                 ? "Try a different word, or browse the categories."
                                                 : "This category has no products at the moment."}
                                         </p>

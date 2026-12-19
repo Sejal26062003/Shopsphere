@@ -41,16 +41,27 @@ function Navbar({
     // =========================
 
     const [recommendations, setRecommendations] = useState([]);
+    const [recommendationsFor, setRecommendationsFor] = useState("");
     const [showRecommendations, setShowRecommendations] =
         useState(false);
 
+    // Still waiting for suggestions for what's in the search box
+    const query = searchText.trim();
+    const searchLoading = Boolean(query) && recommendationsFor !== query;
+
     useEffect(() => {
+
+        const typed = searchText.trim();
+
+        // An older, slower answer must not replace newer suggestions
+        let outdated = false;
 
         const searchProducts = async () => {
 
-            if (!searchText.trim()) {
+            if (!typed) {
 
                 setRecommendations([]);
+                setRecommendationsFor("");
 
                 return;
             }
@@ -63,11 +74,15 @@ function Navbar({
                     )}`
                 );
 
+                if (outdated) return;
+
                 setRecommendations(
                     response.data.slice(0, 5)
                 );
 
             } catch (error) {
+
+                if (outdated) return;
 
                 console.error(
                     "Failed to load search recommendations:",
@@ -76,13 +91,18 @@ function Navbar({
 
                 setRecommendations([]);
             }
+
+            setRecommendationsFor(typed);
         };
 
         const timer = setTimeout(() => {
             searchProducts();
         }, 300);
 
-        return () => clearTimeout(timer);
+        return () => {
+            outdated = true;
+            clearTimeout(timer);
+        };
 
     }, [searchText]);
 
@@ -266,6 +286,10 @@ function Navbar({
                         />
 
                         {!searchText && <kbd className="search__kbd">/</kbd>}
+
+                        {searchLoading && (
+                            <span className="spinner search__spinner" aria-hidden="true" />
+                        )}
                     </div>
 
                     {/* RECOMMENDATIONS */}
@@ -274,7 +298,14 @@ function Navbar({
 
                         <div className="search__panel">
 
-                            {recommendations.length > 0 ? (
+                            {searchLoading ? (
+
+                                <div className="search__empty search__loading" role="status">
+                                    <span className="spinner" aria-hidden="true" />
+                                    Searching…
+                                </div>
+
+                            ) : recommendations.length > 0 ? (
 
                                 recommendations.map((product, index) => (
 

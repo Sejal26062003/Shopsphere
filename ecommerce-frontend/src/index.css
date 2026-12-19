@@ -759,6 +759,50 @@ textarea.input {
   font-size: 14px;
 }
 
+/* While a search is loading: in the box, in the suggestions, on the page */
+.search__spinner {
+  position: absolute;
+  right: 16px;
+  color: var(--accent-2);
+  pointer-events: none;
+}
+
+/* Room for the spinner (or the "/" hint) so typed text never runs under it */
+.search .input {
+  padding-right: 44px;
+}
+
+.search__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.search__loading .spinner {
+  color: var(--accent-2);
+}
+
+.search-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 72px 16px;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: fadeIn 0.3s ease both;
+}
+
+.search-wait__spinner {
+  width: 34px;
+  height: 34px;
+  border-width: 3px;
+  color: var(--accent);
+}
+
 .nav__actions {
   display: flex;
   align-items: center;
