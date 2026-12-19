@@ -119,6 +119,8 @@ function ProductCard({
                         <button
                             type="button"
                             className="btn btn--light btn--block"
+                            // Phones show only the + icon, so name the product for screen readers
+                            aria-label={`Add to cart: ${name}`}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 addToCart(id);

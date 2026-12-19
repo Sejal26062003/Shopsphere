@@ -5216,6 +5216,43 @@ html.reveal-ready [data-reveal].is-visible {
   .nav__hide-sm {
     display: none !important;
   }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 24px 16px;
+  }
+}
+
+/* Touchscreens (phones and tablets) can't hover, so the card's add button
+   is always shown, as a round + in the corner of the photo. The "Only 3
+   left" label moves to the other corner to make room. */
+@media (hover: none), (max-width: 720px) {
+  .pcard__quick {
+    left: auto;
+    right: 12px;
+    bottom: 12px;
+    transform: none;
+  }
+
+  .pcard__quick .btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    gap: 0;
+    border-radius: 50%;
+    font-size: 0;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pcard__photos {
+    display: none;
+  }
+
+  .pcard__tag--warn {
+    top: auto;
+    right: auto;
+    left: 14px;
+  }
 }
 
 @media (max-width: 720px) {
@@ -5299,19 +5336,96 @@ html.reveal-ready [data-reveal].is-visible {
     padding: 48px 0;
   }
 
+  /* Shopping-app style: three compact cards a row (two on most phones,
+     see max-width 520px) instead of one big card per screen */
   .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 10px;
   }
 
-  .pcard__quick {
-    transform: none;
-    position: static;
-    margin-top: 10px;
+  .pcard__body {
+    padding: 10px 2px 0;
+  }
+
+  .pcard__row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Always two lines high, so prices in a row line up */
+  .pcard__name {
+    font-size: 13.5px;
+    line-height: 1.3;
+    min-height: 2.6em;
+  }
+
+  .pcard__price {
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .pcard__price .price__was {
+    display: inline;
+    margin: 0 0 0 6px;
   }
 
   .pcard__desc {
     display: none;
+  }
+
+  .pcard__meta {
+    margin-top: 6px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .pcard__tag {
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .pcard__tag--warn {
+    top: auto;
+    left: 8px;
+    bottom: 8px;
+  }
+
+  .pcard__wish {
+    top: 6px;
+    right: 6px;
+  }
+
+  .pcard__wish .heart {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pcard__quick {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .wcard__actions {
+    gap: 6px;
+  }
+
+  .wcard__actions .btn {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+
+  /* Narrow cards: the words are enough */
+  .wcard__actions .btn svg {
+    display: none;
+  }
+
+  .wcard__actions .icon-btn {
+    width: 38px;
+    height: 38px;
   }
 
   .citem {
@@ -5349,9 +5463,9 @@ html.reveal-ready [data-reveal].is-visible {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 520px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
