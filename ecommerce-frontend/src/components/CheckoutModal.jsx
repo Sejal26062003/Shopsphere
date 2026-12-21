@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     FiX,
     FiTruck,
@@ -59,74 +59,84 @@ function CheckoutModal({
     const estimatedEnd = new Date();
     estimatedEnd.setDate(estimatedEnd.getDate() + 7);
 
-    const switchMethod = (method) => {
-        setPaymentMethod(method);
+    // Numbers each UPI request. An answer is used only if no newer request
+    // was started (or the customer didn't switch to another method) meanwhile.
+    const upiRequest = useRef(0);
+
+    // Loads the amount and UPI ID from the server, then draws the QR.
+    // Started by the click on "UPI QR", not by an effect: an effect re-ran
+    // as soon as it set "loading", cancelled its own request and left the
+    // QR stuck on "Preparing…" forever.
+    const loadUpi = async () => {
+
+        const request = ++upiRequest.current;
+        const current = () => request === upiRequest.current;
+
+        setUpiLoading(true);
+        setUpiError("");
         setUpiInfo(null);
         setQrDataUrl("");
-        setUtr("");
-        setUpiError("");
-        setError("");
-    };
 
-    useEffect(() => {
-        let cancelled = false;
+        try {
 
-        const load = async () => {
-            if (paymentMethod !== "UPI" || upiInfo || upiLoading) {
-                return;
+            if (!loadUpiInfo) {
+                throw new Error("UPI is not available right now");
             }
 
-            setUpiLoading(true);
-            setUpiError("");
+            const info = await loadUpiInfo();
 
-            try {
+            if (!current()) return;
 
-                if (!loadUpiInfo) {
-                    setUpiError("UPI is not available right now");
-                    return;
-                }
+            setUpiInfo(info);
 
-                const info = await loadUpiInfo();
-
-                if (cancelled) return;
-
-                setUpiInfo(info);
-
-                if (info.upiString) {
+            if (info.upiString) {
+                try {
                     // The QR library is downloaded only when someone pays by UPI
                     const { default: QRCode } = await import("qrcode");
                     const url = await QRCode.toDataURL(
                         info.upiString,
                         { width: 230, margin: 2 }
                     );
-                    if (!cancelled) setQrDataUrl(url);
-                }
-
-            } catch (loadError) {
-
-                console.error("Failed to load UPI info:", loadError);
-
-                if (!cancelled) {
-                    setUpiError(
-                        "Could not load UPI payment details. "
-                        + "Please try again."
-                    );
-                }
-
-            } finally {
-
-                if (!cancelled) {
-                    setUpiLoading(false);
+                    if (current()) setQrDataUrl(url);
+                } catch (qrError) {
+                    // The UPI ID and "Open UPI app" still work without the picture
+                    console.error("Failed to draw the UPI QR:", qrError);
                 }
             }
-        };
 
-        load();
+        } catch (loadError) {
 
-        return () => {
-            cancelled = true;
-        };
-    }, [paymentMethod, upiInfo, upiLoading, loadUpiInfo]);
+            console.error("Failed to load UPI info:", loadError);
+
+            if (current()) {
+                setUpiError(
+                    "Could not load UPI payment details. "
+                    + "Please try again."
+                );
+            }
+
+        } finally {
+
+            if (current()) {
+                setUpiLoading(false);
+            }
+        }
+    };
+
+    const switchMethod = (method) => {
+        upiRequest.current++; // forget a UPI request that's still running
+        setPaymentMethod(method);
+        setUpiInfo(null);
+        setQrDataUrl("");
+        setUtr("");
+        setUpiError("");
+        setUpiLoading(false);
+        setError("");
+
+        if (method === "UPI") {
+            loadUpi();
+        }
+    };
 
     // Escape closes the modal; the page behind does not scroll
     useEffect(() => {
@@ -453,9 +463,19 @@ function CheckoutModal({
                                             <p className="muted" style={{ fontSize: 14 }}>Preparing your payment QR…</p>
                                         </>
                                     ) : upiError ? (
-                                        <p className="form-note form-note--error">
-                                            <FiAlertCircle size={16} /> {upiError}
-                                        </p>
+                                        <>
+                                            <p className="form-note form-note--error">
+                                                <FiAlertCircle size={16} /> {upiError}
+                                            </p>
+                                            <button
+                                                type="button"
+                                                className="btn btn--ghost btn--sm"
+                                                style={{ marginTop: 12 }}
+                                                onClick={loadUpi}
+                                            >
+                                                Try again
+                                            </button>
+                                        </>
                                     ) : (
                                         <>
                                             <p className="muted" style={{ fontSize: 14 }}>
