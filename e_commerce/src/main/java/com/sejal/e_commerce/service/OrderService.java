@@ -70,6 +70,10 @@ public class OrderService {
 
         Long userId = request.getUser().getId();
 
+        // A real number and an address with a PIN code, cleaned up for saving
+        String address = ContactRules.address(request.getShippingAddress());
+        String phone = ContactRules.phone(request.getContactPhone());
+
         String method = request.getPaymentMethod() == null || request.getPaymentMethod().isBlank()
                 ? "COD"
                 : request.getPaymentMethod().trim().toUpperCase();
@@ -104,7 +108,7 @@ public class OrderService {
                 .map(c -> new Line(c.getProduct().getId(), c.getQuantity(), null))
                 .toList();
 
-        Order order = createOrder(userId, request.getShippingAddress(), request.getContactPhone(),
+        Order order = createOrder(userId, address, phone,
                 method, paymentRef, paymentStatus, lines);
 
         cartRepository.deleteByUserId(userId);

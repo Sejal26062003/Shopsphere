@@ -105,7 +105,7 @@ class SeasonSaleTest {
 
         Map<String, Object> answer = new PaymentService(razorpay, payments, carts,
                 mock(UserRepository.class), mock(PaymentFulfilment.class), mock(RefundService.class))
-                .create(1L, "1 Test Road", "9999999999");
+                .create(1L, "Flat 1, Test Road, Pune 411001", "9876543210");
 
         ArgumentCaptor<Long> asked = ArgumentCaptor.forClass(Long.class);
         verify(razorpay).createOrder(asked.capture(), anyString(), anyMap());

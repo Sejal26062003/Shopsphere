@@ -30,7 +30,6 @@ public class ProfileService {
     }
 
     private static final int MAX_NAME = 80;
-    private static final int MAX_ADDRESS = 250;
     private static final int MAX_AGE = 120;
     private static final Set<String> GENDERS = Set.of("FEMALE", "MALE", "OTHER");
 
@@ -51,8 +50,8 @@ public class ProfileService {
     public Profile update(Long userId, Details details) {
 
         String name = clean(details.name());
-        String phone = phone(details.phone());
-        String address = clean(details.address());
+        String phone = ContactRules.phone(details.phone());
+        String address = ContactRules.address(details.address());
         String gender = clean(details.gender());
         LocalDate born = details.dateOfBirth();
 
@@ -62,22 +61,6 @@ public class ProfileService {
 
         if (name.length() > MAX_NAME) {
             throw invalid("Please keep your name under " + MAX_NAME + " characters");
-        }
-
-        if (phone == null) {
-            throw invalid("Please enter your contact number");
-        }
-
-        if (!phone.matches("\\d{10}")) {
-            throw invalid("Contact number must be 10 digits");
-        }
-
-        if (address == null) {
-            throw invalid("Please enter your delivery address");
-        }
-
-        if (address.length() > MAX_ADDRESS) {
-            throw invalid("Please keep your address under " + MAX_ADDRESS + " characters");
         }
 
         if (gender != null && !GENDERS.contains(gender)) {
@@ -128,21 +111,5 @@ public class ProfileService {
                 .trim();
 
         return result.isEmpty() ? null : result;
-    }
-
-    // "+91 98765 43210" -> "9876543210"
-    private static String phone(String text) {
-
-        String value = clean(text);
-
-        if (value == null) {
-            return null;
-        }
-
-        value = value.replaceAll("[\\s()-]", "");
-
-        return value.matches("(\\+91|91)\\d{10}")
-                ? value.substring(value.length() - 10)
-                : value;
     }
 }

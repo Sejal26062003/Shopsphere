@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiCalendar, FiHeart, FiMail, FiPackage, FiPhone, FiUser } from "react-icons/fi";
+import { FiAlertCircle, FiArrowLeft, FiCalendar, FiHeart, FiMail, FiPackage, FiPhone, FiUser } from "react-icons/fi";
 
 import api from "../services/api";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import Toast from "../components/Toast";
+import { ADDRESS_MAX, addressProblem, normalisePhone, phoneProblem, phoneTyping } from "../utils/contact";
 
 const EMPTY = { name: "", phone: "", dateOfBirth: "", gender: "", address: "" };
 
 // Server answer -> form values (inputs can't hold null)
 const toForm = (profile) => ({
     name: profile.name || "",
-    phone: (profile.phone || "").replace(/\D/g, "").slice(-10),
+    phone: normalisePhone(profile.phone || ""),
     dateOfBirth: profile.dateOfBirth || "",
     gender: profile.gender || "",
     address: profile.address || ""
@@ -46,6 +47,8 @@ function Profile() {
     const [saving, setSaving] = useState(false);
     const [searchText, setSearchText] = useState("");
     const [toast, setToast] = useState({ show: false });
+    // Errors under a box show once the visitor has left it (or pressed Save)
+    const [touched, setTouched] = useState({ phone: false, address: false });
     const toastTimer = useRef(null);
 
     const showToast = (message, type = "success") => {
@@ -76,9 +79,22 @@ function Profile() {
     }, [loggedIn, navigate]);
 
     const set = (field) => (e) => {
-        const value = field === "phone" ? e.target.value.replace(/\D/g, "") : e.target.value;
+        const value = field === "phone" ? phoneTyping(e.target.value) : e.target.value;
         setForm((f) => ({ ...f, [field]: value }));
     };
+
+    const leave = (field) => () => {
+        setTouched((t) => ({ ...t, [field]: true }));
+        // "+91 98765 43210" becomes "9876543210"
+        if (field === "phone" && !phoneProblem(form.phone)) {
+            setForm((f) => ({ ...f, phone: normalisePhone(f.phone) }));
+        }
+    };
+
+    const phoneError = phoneProblem(form.phone);
+    const addressError = addressProblem(form.address);
+    const showPhoneError = touched.phone && Boolean(phoneError);
+    const showAddressError = touched.address && Boolean(addressError);
 
     const saved = profile ? toForm(profile) : EMPTY;
     const changed = Object.keys(EMPTY).some((key) => form[key] !== saved[key]);
@@ -88,20 +104,25 @@ function Profile() {
         e.preventDefault();
 
         if (!form.name.trim()) return showToast("Please enter your name", "error");
-        if (form.phone.length !== 10) return showToast("Contact number must be 10 digits", "error");
-        if (!form.address.trim()) return showToast("Please enter your delivery address", "error");
+
+        if (phoneError || addressError) {
+            setTouched({ phone: true, address: true });
+            document.getElementById(phoneError ? "profile-phone" : "profile-address")?.focus();
+            return showToast(phoneError || addressError, "error");
+        }
 
         setSaving(true);
         try {
             const { data } = await api.put("/users/me", {
                 name: form.name,
-                phone: form.phone,
+                phone: normalisePhone(form.phone),
                 address: form.address,
                 dateOfBirth: form.dateOfBirth || null,
                 gender: form.gender || null
             });
             setProfile(data);
             setForm(toForm(data));
+            setTouched({ phone: false, address: false });
             localStorage.setItem("name", data.name); // shown in the menu
             showToast("Your details are saved");
         } catch (error) {
@@ -164,7 +185,7 @@ function Profile() {
                             </div>
                         </aside>
 
-                        <form className="card profile__form" onSubmit={submit}>
+                        <form className="card profile__form" onSubmit={submit} noValidate>
 
                             <h2 className="profile__section">
                                 Personal details
@@ -214,14 +235,52 @@ function Profile() {
                                 <span className="field__label">Contact number <Required /></span>
                                 <span className="input-wrap">
                                     <FiPhone size={16} />
-                                    <input className="input" type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={10} placeholder="10-digit number" value={form.phone} onChange={set("phone")} />
+                                    <input
+                                        id="profile-phone"
+                                        className="input"
+                                        type="tel"
+                                        inputMode="tel"
+                                        autoComplete="tel"
+                                        required
+                                        maxLength={16}
+                                        placeholder="10-digit mobile number"
+                                        value={form.phone}
+                                        onChange={set("phone")}
+                                        onBlur={leave("phone")}
+                                        aria-invalid={showPhoneError}
+                                        aria-describedby={showPhoneError ? "profile-phone-error" : undefined}
+                                    />
                                 </span>
+                                {showPhoneError && (
+                                    <span id="profile-phone-error" className="field__error">
+                                        <FiAlertCircle size={14} aria-hidden="true" /> {phoneError}
+                                    </span>
+                                )}
                             </label>
 
                             <label className="field profile__wide">
                                 <span className="field__label">Delivery address <Required /></span>
-                                <textarea className="input" rows={3} autoComplete="street-address" required maxLength={250} placeholder="House no., street, city, state, PIN code" value={form.address} onChange={set("address")} />
-                                <span className="muted profile__hint">Filled in for you at checkout.</span>
+                                <textarea
+                                    id="profile-address"
+                                    className="input"
+                                    rows={3}
+                                    autoComplete="street-address"
+                                    required
+                                    maxLength={ADDRESS_MAX}
+                                    placeholder="House no., street, area, city, state, PIN code"
+                                    value={form.address}
+                                    onChange={set("address")}
+                                    onBlur={leave("address")}
+                                    aria-invalid={showAddressError}
+                                    aria-describedby={showAddressError ? "profile-address-error" : "profile-address-hint"}
+                                />
+                                {showAddressError ? (
+                                    <span id="profile-address-error" className="field__error">
+                                        <FiAlertCircle size={14} aria-hidden="true" /> {addressError}
+                                    </span>
+                                ) : (
+                                    <span id="profile-address-hint" className="muted profile__hint">Include your 6-digit PIN code. Filled in for you at checkout.</span>
+                                )}
                             </label>
 
                             <div className="profile__wide profile__actions">
@@ -230,7 +289,7 @@ function Profile() {
                                     {saving ? "Saving…" : "Save changes"}
                                 </button>
                                 {changed && !saving && (
-                                    <button type="button" className="btn btn--ghost" onClick={() => setForm(saved)}>
+                                    <button type="button" className="btn btn--ghost" onClick={() => { setForm(saved); setTouched({ phone: false, address: false }); }}>
                                         Undo
                                     </button>
                                 )}

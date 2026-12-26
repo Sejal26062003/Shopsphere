@@ -6,6 +6,7 @@ import com.sejal.e_commerce.dto.RoleUpdateRequest;
 import com.sejal.e_commerce.entity.User;
 import com.sejal.e_commerce.security.CurrentUser;
 import com.sejal.e_commerce.service.AccountDeletionService;
+import com.sejal.e_commerce.service.ContactRules;
 import com.sejal.e_commerce.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -181,19 +182,9 @@ public class UserController {
 
         CurrentUser.requireSelfOrAdmin(id);
 
-        String address = body.get("address");
-        String phone = body.get("phone");
-
-        if (address == null || address.isBlank()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Address is required"));
-        }
-
-        if (phone == null || !phone.matches("\\d{10}")) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message",
-                            "Contact number must be 10 digits"));
-        }
+        // Throws BAD_REQUEST with a message the customer can act on
+        String address = ContactRules.address(body.get("address"));
+        String phone = ContactRules.phone(body.get("phone"));
 
         User updated = userService.updateAddress(id, address, phone);
 

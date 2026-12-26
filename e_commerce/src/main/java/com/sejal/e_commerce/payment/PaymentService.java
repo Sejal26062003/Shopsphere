@@ -8,6 +8,7 @@ import com.sejal.e_commerce.entity.User;
 import com.sejal.e_commerce.repository.CartRepository;
 import com.sejal.e_commerce.repository.PaymentRepository;
 import com.sejal.e_commerce.repository.UserRepository;
+import com.sejal.e_commerce.service.ContactRules;
 import com.sejal.e_commerce.service.OrderService;
 import org.springframework.boot.json.JsonParserFactory;
 import org.springframework.http.HttpStatus;
@@ -81,11 +82,10 @@ public class PaymentService {
 
         requireConfigured();
 
-        if (address == null || address.isBlank() || address.length() > 500
-                || phone == null || !phone.trim().matches("\\d{10}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "A delivery address and a 10-digit contact number are required");
-        }
+        // Checked here, before any money moves. The paid order reuses these
+        // cleaned values, so it can't be refused after the payment.
+        address = ContactRules.address(address);
+        phone = ContactRules.phone(phone);
 
         List<Cart> cart = cartRepository.findByUserId(userId);
 

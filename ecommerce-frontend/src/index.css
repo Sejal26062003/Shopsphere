@@ -1942,6 +1942,101 @@ textarea.input {
   animation: scaleIn 0.5s var(--ease-spring) both;
 }
 
+/* "Pay within 09:42" and a bar that shrinks as the time runs out */
+.upi__timer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 200px;
+  margin: 12px auto 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.upi__timer-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.upi__timer b {
+  color: var(--text);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums; /* the digits don't jiggle */
+}
+
+.upi__timer-bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(var(--tint) / 0.1);
+}
+
+.upi__timer-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-2);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+/* The last minute turns amber */
+.upi__timer.is-ending,
+.upi__timer.is-ending b {
+  color: var(--warning);
+}
+
+.upi__timer.is-ending .upi__timer-bar > span {
+  background: var(--warning);
+}
+
+/* Takes the QR's place once it has expired */
+.upi__expired {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 220px;
+  min-height: 200px;
+  margin: 14px auto;
+  padding: 18px 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-md);
+  font-size: 13px;
+  animation: fadeUp 0.4s var(--ease-out) both;
+}
+
+.upi__expired > svg {
+  color: var(--warning);
+}
+
+.upi__expired > b {
+  font-size: 15px;
+}
+
+.upi__expired .btn {
+  margin-top: 6px;
+}
+
+/* What to fix, right under the box */
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--danger);
+}
+
+.field__error > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 .success {
   text-align: center;
 }

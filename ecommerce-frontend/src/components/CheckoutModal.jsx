@@ -10,10 +10,30 @@ import {
     FiExternalLink,
     FiAlertCircle,
     FiArrowRight,
-    FiShield
+    FiShield,
+    FiClock,
+    FiRefreshCw
 } from "react-icons/fi";
 
 import { priceOf, rupees } from "../utils/price";
+import {
+    ADDRESS_MAX,
+    addressProblem,
+    normalisePhone,
+    phoneProblem,
+    phoneTyping
+} from "../utils/contact";
+
+// How long a UPI QR may be used, like the payment window in banking apps.
+// After that the customer gets a fresh QR with the current price.
+const UPI_QR_MINUTES = 10;
+const UPI_QR_MS = UPI_QR_MINUTES * 60 * 1000;
+
+// 547 seconds -> "09:07"
+function clock(seconds) {
+    const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+    return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+}
 
 function formatDate(date) {
     return date.toLocaleDateString("en-IN", {
@@ -44,7 +64,14 @@ function CheckoutModal({
 }) {
     const [address, setAddress] = useState(savedAddress || "");
     const [phone, setPhone] = useState(savedPhone || "");
-    const [editing, setEditing] = useState(!(savedAddress && savedPhone));
+    // A saved address or number that breaks the rules opens the form, so
+    // the customer sees what to fix before paying
+    const [editing, setEditing] = useState(
+        !(savedAddress && savedPhone)
+        || Boolean(addressProblem(savedAddress) || phoneProblem(savedPhone))
+    );
+    // Errors under a box show once the customer has left it (or pressed the button)
+    const [touched, setTouched] = useState({ address: false, phone: false });
     const [error, setError] = useState("");
 
     const [paymentMethod, setPaymentMethod] = useState("COD");
@@ -53,6 +80,8 @@ function CheckoutModal({
     const [upiLoading, setUpiLoading] = useState(false);
     const [upiError, setUpiError] = useState("");
     const [qrDataUrl, setQrDataUrl] = useState("");
+    const [qrExpiresAt, setQrExpiresAt] = useState(null); // ms timestamp
+    const [now, setNow] = useState(() => Date.now());
 
     const estimatedStart = new Date();
     estimatedStart.setDate(estimatedStart.getDate() + 5);
@@ -76,6 +105,7 @@ function CheckoutModal({
         setUpiError("");
         setUpiInfo(null);
         setQrDataUrl("");
+        setQrExpiresAt(null);
 
         try {
 
@@ -88,6 +118,11 @@ function CheckoutModal({
             if (!current()) return;
 
             setUpiInfo(info);
+
+            // The countdown starts when the amount arrives
+            const startedAt = Date.now();
+            setNow(startedAt);
+            setQrExpiresAt(startedAt + UPI_QR_MS);
 
             if (info.upiString) {
                 try {
@@ -128,6 +163,7 @@ function CheckoutModal({
         setPaymentMethod(method);
         setUpiInfo(null);
         setQrDataUrl("");
+        setQrExpiresAt(null);
         setUtr("");
         setUpiError("");
         setUpiLoading(false);
@@ -137,6 +173,30 @@ function CheckoutModal({
             loadUpi();
         }
     };
+
+    // Ticks once a second while a QR is on screen. The time left is worked
+    // out from the clock, not by counting ticks, so it stays right even when
+    // the phone puts the tab to sleep.
+    useEffect(() => {
+        if (!qrExpiresAt) return undefined;
+
+        const tick = () => {
+            const time = Date.now();
+            setNow(time);
+            if (time >= qrExpiresAt) stop();
+        };
+
+        const timer = setInterval(tick, 1000);
+        const stop = () => {
+            clearInterval(timer);
+            document.removeEventListener("visibilitychange", tick);
+        };
+
+        // Coming back to the tab updates the clock straight away
+        document.addEventListener("visibilitychange", tick);
+
+        return stop;
+    }, [qrExpiresAt]);
 
     // Escape closes the modal; the page behind does not scroll
     useEffect(() => {
@@ -160,18 +220,29 @@ function CheckoutModal({
         return null;
     }
 
+    const addressError = addressProblem(address);
+    const phoneError = phoneProblem(phone);
+    const showAddressError = touched.address && Boolean(addressError);
+    const showPhoneError = touched.phone && Boolean(phoneError);
+
+    const secondsLeft = qrExpiresAt
+        ? Math.max(0, Math.ceil((qrExpiresAt - now) / 1000))
+        : null;
+    const qrExpired = secondsLeft === 0;
+    const qrEnding = secondsLeft !== null && secondsLeft <= 60;
+
     const handlePlaceOrder = () => {
         const trimmedAddress = address.trim();
-        const trimmedPhone = phone.trim();
+        const cleanPhone = normalisePhone(phone);
         const trimmedUtr = utr.trim();
 
-        if (!trimmedAddress) {
-            setError("Please enter your delivery address");
-            return;
-        }
-
-        if (!/^[0-9]{10}$/.test(trimmedPhone)) {
-            setError("Please enter a valid 10-digit contact number");
+        if (addressError || phoneError) {
+            // Open the form, show the errors and take the customer to the first one
+            setEditing(true);
+            setTouched({ address: true, phone: true });
+            setError("");
+            const first = addressError ? "checkout-address" : "checkout-phone";
+            setTimeout(() => document.getElementById(first)?.focus(), 0);
             return;
         }
 
@@ -196,7 +267,7 @@ function CheckoutModal({
         setError("");
         onPlaceOrder(
             trimmedAddress,
-            trimmedPhone,
+            cleanPhone,
             paymentMethod,
             trimmedUtr
         );
@@ -333,15 +404,25 @@ function CheckoutModal({
                                 <label className="field">
                                     <span className="field__label">Delivery address</span>
                                     <textarea
+                                        id="checkout-address"
                                         className="input"
                                         value={address}
                                         onChange={(event) =>
                                             setAddress(event.target.value)
                                         }
+                                        onBlur={() => setTouched((t) => ({ ...t, address: true }))}
                                         rows="3"
-                                        maxLength={250}
-                                        placeholder="House no., street, city, PIN code"
+                                        maxLength={ADDRESS_MAX}
+                                        autoComplete="street-address"
+                                        placeholder="House no., street, area, city, PIN code"
+                                        aria-invalid={showAddressError}
+                                        aria-describedby={showAddressError ? "checkout-address-error" : undefined}
                                     />
+                                    {showAddressError && (
+                                        <span id="checkout-address-error" className="field__error">
+                                            <FiAlertCircle size={14} aria-hidden="true" /> {addressError}
+                                        </span>
+                                    )}
                                 </label>
 
                                 <label className="field">
@@ -349,17 +430,31 @@ function CheckoutModal({
                                     <span className="input-wrap">
                                         <FiPhone size={16} />
                                         <input
+                                            id="checkout-phone"
                                             className="input"
                                             type="tel"
-                                            inputMode="numeric"
+                                            inputMode="tel"
+                                            autoComplete="tel"
                                             value={phone}
                                             onChange={(event) =>
-                                                setPhone(event.target.value)
+                                                setPhone(phoneTyping(event.target.value))
                                             }
+                                            onBlur={() => {
+                                                setTouched((t) => ({ ...t, phone: true }));
+                                                // "+91 98765 43210" becomes "9876543210"
+                                                if (!phoneProblem(phone)) setPhone(normalisePhone(phone));
+                                            }}
                                             placeholder="10-digit mobile number"
-                                            maxLength="10"
+                                            maxLength={16}
+                                            aria-invalid={showPhoneError}
+                                            aria-describedby={showPhoneError ? "checkout-phone-error" : undefined}
                                         />
                                     </span>
+                                    {showPhoneError && (
+                                        <span id="checkout-phone-error" className="field__error">
+                                            <FiAlertCircle size={14} aria-hidden="true" /> {phoneError}
+                                        </span>
+                                    )}
                                 </label>
                             </div>
                         ) : (
@@ -478,42 +573,86 @@ function CheckoutModal({
                                         </>
                                     ) : (
                                         <>
-                                            <p className="muted" style={{ fontSize: 14 }}>
-                                                Scan with any UPI app and pay{" "}
-                                                <b style={{ color: "var(--accent-2)" }}>
-                                                    {upiInfo ? rupees(upiInfo.totalAmount) : ""}
-                                                </b>
+                                            {/* Read out by screen readers (the clock itself is silent) */}
+                                            <p className="sr-only" role="status">
+                                                {qrExpired
+                                                    ? "This QR has expired. Get a new QR to pay."
+                                                    : qrEnding
+                                                        ? "Less than a minute left to pay with this QR."
+                                                        : ""}
                                             </p>
 
-                                            {qrDataUrl && (
-                                                <img
-                                                    className="upi__qr"
-                                                    src={qrDataUrl}
-                                                    alt="UPI payment QR code"
-                                                />
+                                            {qrExpired ? (
+                                                <div className="upi__expired">
+                                                    <FiClock size={26} aria-hidden="true" />
+                                                    <b>This QR has expired</b>
+                                                    <span className="muted">
+                                                        A QR works for {UPI_QR_MINUTES} minutes,
+                                                        so you always pay the latest price.
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn--primary btn--sm"
+                                                        onClick={loadUpi}
+                                                    >
+                                                        <FiRefreshCw size={14} /> Get a new QR
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <p className="muted" style={{ fontSize: 14 }}>
+                                                        Scan with any UPI app and pay{" "}
+                                                        <b style={{ color: "var(--accent-2)" }}>
+                                                            {upiInfo ? rupees(upiInfo.totalAmount) : ""}
+                                                        </b>
+                                                    </p>
+
+                                                    {secondsLeft !== null && (
+                                                        <div className={`upi__timer${qrEnding ? " is-ending" : ""}`}>
+                                                            <span className="upi__timer-text">
+                                                                <FiClock size={14} aria-hidden="true" />
+                                                                Pay within{" "}
+                                                                <b role="timer" aria-label={`${Math.ceil(secondsLeft / 60)} minutes left`}>
+                                                                    {clock(secondsLeft)}
+                                                                </b>
+                                                            </span>
+                                                            <span className="upi__timer-bar" aria-hidden="true">
+                                                                <span style={{ transform: `scaleX(${(secondsLeft * 1000) / UPI_QR_MS})` }} />
+                                                            </span>
+                                                        </div>
+                                                    )}
+
+                                                    {qrDataUrl && (
+                                                        <img
+                                                            className="upi__qr"
+                                                            src={qrDataUrl}
+                                                            alt="UPI payment QR code"
+                                                        />
+                                                    )}
+
+                                                    <p className="muted" style={{ fontSize: 13 }}>
+                                                        Pay to <b style={{ color: "var(--text)" }}>{upiInfo?.upiId}</b>{" "}
+                                                        ({upiInfo?.payeeName})
+                                                    </p>
+
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn--ghost btn--sm"
+                                                        style={{ marginTop: 12 }}
+                                                        onClick={() => {
+                                                            // Only follow real UPI payment links
+                                                            const link =
+                                                                upiInfo?.upiString || "";
+
+                                                            if (link.startsWith("upi://pay?")) {
+                                                                window.location.href = link;
+                                                            }
+                                                        }}
+                                                    >
+                                                        Open UPI app <FiExternalLink size={13} />
+                                                    </button>
+                                                </>
                                             )}
-
-                                            <p className="muted" style={{ fontSize: 13 }}>
-                                                Pay to <b style={{ color: "var(--text)" }}>{upiInfo?.upiId}</b>{" "}
-                                                ({upiInfo?.payeeName})
-                                            </p>
-
-                                            <button
-                                                type="button"
-                                                className="btn btn--ghost btn--sm"
-                                                style={{ marginTop: 12 }}
-                                                onClick={() => {
-                                                    // Only follow real UPI payment links
-                                                    const link =
-                                                        upiInfo?.upiString || "";
-
-                                                    if (link.startsWith("upi://pay?")) {
-                                                        window.location.href = link;
-                                                    }
-                                                }}
-                                            >
-                                                Open UPI app <FiExternalLink size={13} />
-                                            </button>
 
                                             <label className="field" style={{ marginTop: 18, textAlign: "left" }}>
                                                 <span className="field__label">UTR / reference number</span>
@@ -528,8 +667,9 @@ function CheckoutModal({
                                                 />
                                             </label>
                                             <p className="muted" style={{ fontSize: 12, marginTop: 8, textAlign: "left" }}>
-                                                After paying, copy the 12-digit UTR shown
-                                                in your UPI app to confirm your payment.
+                                                {qrExpired
+                                                    ? "Already paid? Enter the 12-digit UTR from your UPI app and place your order."
+                                                    : "After paying, copy the 12-digit UTR shown in your UPI app to confirm your payment."}
                                             </p>
                                         </>
                                     )}
